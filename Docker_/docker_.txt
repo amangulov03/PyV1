@@ -1,0 +1,84 @@
+Докер - это инструмент, который позволяет "упаковать" приложение в контейнер вместе со всеми зависимостями (библеотеки, настройки, окружение)
+
+image (образ) - это шаблон ОС с приложением 
+например: python:3.11-slim, postgrs:15, myapp:v1
+
+container (контейнер) - это запущенный экземпляр образа то есть образ - это рецепт, а контейнер - готовое блюдо по этому рецепту
+
+Пример запуска контейнера из образа myapp:v1 
+docker run -d -p 8000:8000 myapp:v1 
+
+Docker compose - это инструмент для запуска нескольких контейнеров одновременно, по инструкции в YAML-файле 
+docker-compose.yaml 
+
+version: '3'
+services:
+  web:
+    build: .
+    command:
+      - /entrypoint.sh
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+    pgdata:
+
+
+Команда для запуска контейнеров 
+docker compose up --build -d какую выбрать
+docker-compose up --build -d              зависит от версии компоуса  
+
+Команда для просмотра запущенных контейнеров
+docker ps 
+
+volume - это способ сохранения данных за пределами контейнера (чтобы не потерять их)
+
+просмотр местонахождения volume pgdata 
+docker volume inspect pgdata
+
+
+Dockerfile - файл, в котором мы описываем как собрать образ Docker для Python-проекта(например Django)
+
+# Dockerfile
+
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /shop_api
+
+COPY requirements.txt .
+
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
+COPY . .
+
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+
+
+
+Команда для удаление None контейнеров
+docker system prune -a 
+
+
+
+docker-compose.yaml 
+Dockerfile
+entrypoint.sh 
+.dockerignore 
+
+
+
+docker exec -it app sh 
+заходим в контейнер 
